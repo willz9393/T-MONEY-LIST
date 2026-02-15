@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#e94560">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>T Money List</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+        
+        /* Game Tabs */
+        .game-tabs {
+            display: flex;
+            background: rgba(255,255,255,0.05);
+            border-radius: 14px;
+            padding: 4px;
+            margin-bottom: 20px;
+            gap: 4px;
+        }
+        
+        .game-tab {
+            flex: 1;
+            padding: 10px 5px;
+            border: none;
+            background: transparent;
+            color: #666;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .game-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .game-tab span {
+            display: block;
+            font-size: 1.1rem;
+            margin-bottom: 2px;
+        }
+        
+        .mode-toggle {
+            display: flex;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: #888;
+            font-size: 0.9rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .mode-btn.active {
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+            cursor: pointer;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .generate-btn:active {
+            transform: scale(0.97);
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+        }
+        
+        .generate-btn.daily3 {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            box-shadow: 0 8px 25px rgba(17, 153, 142, 0.4);
+        }
+        
+        .generate-btn.daily4 {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            box-shadow: 0 8px 25px rgba(240, 147, 251, 0.4);
+        }
+        
+        .combination {
+            background: rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .combo-number {
+            color: #888;
+            font-size: 0.75rem;
+            margin-bottom: 10px;
+        }
+        
+        .balls {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .ball {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            color: #333;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .ball.powerball {
+            background: linear-gradient(145deg, #e94560, #c73e54);
+            color: white;
+            margin-left: 10px;
+        }
+        
+        .ball.daily3 {
+            background: linear-gradient(145deg, #11998e, #38ef7d);
+            color: white;
+            width: 56px;
+            height: 56px;
+            font-size: 1.4rem;
+        }
+        
+        .ball.daily4 {
+            background: linear-gradient(145deg, #f093fb, #f5576c);
+            color: white;
+            width: 52px;
+            height: 52px;
+            font-size: 1.3rem;
+        }
+        
+        .divider {
+            color: #555;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            margin: 0 5px;
+        }
+        
+        .results-container {
+            min-height: 200px;
+        }
+        
+        .disclaimer {
+            text-align: center;
+            color: #666;
+            font-size: 0.75rem;
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+        }
+        
+        .count-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .count-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: transparent;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .count-btn:active {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .count-display {
+            font-size: 1.3rem;
+            font-weight: 600;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #555;
+            padding: 50px 20px;
+        }
+        
+        .empty-state span {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .game-panel {
+            display: none;
+        }
+        
+        .game-panel.active {
+            display: block;
+        }
+        
+        .play-type-toggle {
+            display: flex;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        
+        .play-type-btn {
+            flex: 1;
+            min-width: calc(50% - 4px);
+            padding: 10px 8px;
+            border: none;
+            background: transparent;
+            color: #888;
+            font-size: 0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .play-type-btn.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .info-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+        
+        .info-box strong {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 T Money List</h1>
+        <p class="subtitle">Michigan Daily 3 & 4 + Powerball</p>
+        
+        <!-- Game Tabs -->
+        <div class="game-tabs">
+            <button class="game-tab active" data-game="powerball">
+                <span>🎱</span>
+                Powerball
+            </button>
+            <button class="game-tab" data-game="daily3">
+                <span>3️⃣</span>
+                Daily 3
+            </button>
+            <button class="game-tab" data-game="daily4">
+                <span>4️⃣</span>
+                Daily 4
+            </button>
+        </div>
+        
+        <!-- Powerball Panel -->
+        <div class="game-panel active" id="powerball-panel">
+            <div class="mode-toggle">
+                <button class="mode-btn active" data-mode="frequent">Frequent Only</button>
+                <button class="mode-btn" data-mode="mixed">Mixed</button>
+            </div>
+            
+            <div class="count-selector">
+                <button class="count-btn" id="pb-decrease">−</button>
+                <div class="count-display"><span id="pb-count">5</span> picks</div>
+                <button class="count-btn" id="pb-increase">+</button>
+            </div>
+            
+            <button class="generate-btn" id="pb-generate">Generate Powerball</button>
+        </div>
+        
+        <!-- Daily 3 Panel -->
+        <div class="game-panel" id="daily3-panel">
+            <div class="info-box">
+                <strong>Michigan Daily 3:</strong> Pick 3 digits (0-9). Most frequent: 7, 1, 4, 8, 3
+            </div>
+            
+            <div class="play-type-toggle" id="d3-play-type">
+                <button class="play-type-btn active" data-type="straight">Straight</button>
+                <button class="play-type-btn" data-type="box">Box</button>
+                <button class="play-type-btn" data-type="pair">Front/Back Pair</button>
+                <button class="play-type-btn" data-type="1off">1-OFF</button>
+            </div>
+            
+            <div class="count-selector">
+                <button class="count-btn" id="d3-decrease">−</button>
+                <div class="count-display"><span id="d3-count">5</span> picks</div>
+                <button class="count-btn" id="d3-increase">+</button>
+            </div>
+            
+            <button class="generate-btn daily3" id="d3-generate">Generate Daily 3</button>
+        </div>
+        
+        <!-- Daily 4 Panel -->
+        <div class="game-panel" id="daily4-panel">
+            <div class="info-box">
+                <strong>Michigan Daily 4:</strong> Pick 4 digits (0-9). Most frequent: 7, 1, 8, 4, 9
+            </div>
+            
+            <div class="play-type-toggle" id="d4-play-type">
+                <button class="play-type-btn active" data-type="straight">Straight</button>
+                <button class="play-type-btn" data-type="box">Box</button>
+                <button class="play-type-btn" data-type="pair">Front/Back Pair</button>
+                <button class="play-type-btn" data-type="1off">1-OFF</button>
+            </div>
+            
+            <div class="count-selector">
+                <button class="count-btn" id="d4-decrease">−</button>
+                <div class="count-display"><span id="d4-count">5</span> picks</div>
+                <button class="count-btn" id="d4-increase">+</button>
+            </div>
+            
+            <button class="generate-btn daily4" id="d4-generate">Generate Daily 4</button>
+        </div>
+        
+        <div class="results-container" id="results">
+            <div class="empty-state">
+                <span>🍀</span>
+                Tap Generate to get your lucky numbers!
+            </div>
+        </div>
+        
+        <div class="disclaimer">
+            ⚠️ All combinations have equal odds.<br>
+            Past frequency does NOT improve chances. Play responsibly!
+        </div>
+    </div>
+
+    <script>
+        // ========== DATA ==========
+        // Powerball frequent numbers
+        const FREQUENT_WHITE_BALLS = [61, 21, 32, 23, 33, 69, 63, 59, 64, 68, 36, 62, 10, 39, 22];
+        const FREQUENT_POWERBALLS = [4, 21, 24, 18, 14, 25, 6, 9, 3, 11];
+        
+        // Michigan Daily 3 & 4 frequent digits (based on historical data)
+        const FREQUENT_DIGITS = [7, 1, 4, 8, 3, 9, 0, 6, 2, 5]; // Ordered by frequency
+        
+        // ========== STATE ==========
+        let currentGame = 'powerball';
+        let pbMode = 'frequent';
+        let pbCount = 5;
+        let d3Count = 5;
+        let d4Count = 5;
+        let d3PlayType = 'straight';
+        let d4PlayType = 'straight';
+        
+        // ========== GAME TABS ==========
+        document.querySelectorAll('.game-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.game-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentGame = tab.dataset.game;
+                
+                document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+                document.getElementById(`${currentGame}-panel`).classList.add('active');
+                
+                // Clear results
+                document.getElementById('results').innerHTML = `
+                    <div class="empty-state">
+                        <span>🍀</span>
+                        Tap Generate to get your lucky numbers!
+                    </div>
+                `;
+            });
+        });
+        
+        // ========== POWERBALL ==========
+        document.querySelectorAll('#powerball-panel .mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#powerball-panel .mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                pbMode = btn.dataset.mode;
+            });
+        });
+        
+        document.getElementById('pb-decrease').addEventListener('click', () => {
+            if (pbCount > 1) {
+                pbCount--;
+                document.getElementById('pb-count').textContent = pbCount;
+            }
+        });
+        
+        document.getElementById('pb-increase').addEventListener('click', () => {
+            if (pbCount < 10) {
+                pbCount++;
+                document.getElementById('pb-count').textContent = pbCount;
+            }
+        });
+        
+        document.getElementById('pb-generate').addEventListener('click', () => {
+            const results = document.getElementById('results');
+            results.innerHTML = '';
+            
+            for (let i = 0; i < pbCount; i++) {
+                const combo = generatePowerball();
+                const div = document.createElement('div');
+                div.className = 'combination';
+                div.style.animationDelay = `${i * 0.1}s`;
+                
+                div.innerHTML = `
+                    <div class="combo-number">Pick #${i + 1}</div>
+                    <div class="balls">
+                        ${combo.whiteBalls.map(n => `<div class="ball">${n}</div>`).join('')}
+                        <div class="divider">|</div>
+                        <div class="ball powerball">${combo.powerball}</div>
+                    </div>
+                `;
+                
+                results.appendChild(div);
+            }
+        });
+        
+        function generatePowerball() {
+            let whiteBalls;
+            
+            if (pbMode === 'frequent') {
+                whiteBalls = shuffle([...FREQUENT_WHITE_BALLS]).slice(0, 5).sort((a, b) => a - b);
+            } else {
+                const numFrequent = Math.floor(Math.random() * 3) + 2;
+                const frequentPicks = shuffle([...FREQUENT_WHITE_BALLS]).slice(0, numFrequent);
+                const remainingPool = [];
+                for (let i = 1; i <= 69; i++) {
+                    if (!frequentPicks.includes(i)) remainingPool.push(i);
+                }
+                const randomPicks = shuffle(remainingPool).slice(0, 5 - numFrequent);
+                whiteBalls = [...frequentPicks, ...randomPicks].sort((a, b) => a - b);
+            }
+            
+            const powerball = FREQUENT_POWERBALLS[Math.floor(Math.random() * FREQUENT_POWERBALLS.length)];
+            return { whiteBalls, powerball };
+        }
+        
+        // ========== DAILY 3 ==========
+        document.querySelectorAll('#d3-play-type .play-type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#d3-play-type .play-type-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                d3PlayType = btn.dataset.type;
+            });
+        });
+        
+        document.getElementById('d3-decrease').addEventListener('click', () => {
+            if (d3Count > 1) {
+                d3Count--;
+                document.getElementById('d3-count').textContent = d3Count;
+            }
+        });
+        
+        document.getElementById('d3-increase').addEventListener('click', () => {
+            if (d3Count < 10) {
+                d3Count++;
+                document.getElementById('d3-count').textContent = d3Count;
+            }
+        });
+        
+        document.getElementById('d3-generate').addEventListener('click', () => {
+            const results = document.getElementById('results');
+            results.innerHTML = '';
+            
+            for (let i = 0; i < d3Count; i++) {
+                const digits = generateDaily(3);
+                const div = document.createElement('div');
+                div.className = 'combination';
+                div.style.animationDelay = `${i * 0.1}s`;
+                
+                div.innerHTML = `
+                    <div class="combo-number">Pick #${i + 1} (${d3PlayType})</div>
+                    <div class="balls">
+                        ${digits.map(n => `<div class="ball daily3">${n}</div>`).join('')}
+                    </div>
+                `;
+                
+                results.appendChild(div);
+            }
+        });
+        
+        // ========== DAILY 4 ==========
+        document.querySelectorAll('#d4-play-type .play-type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#d4-play-type .play-type-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                d4PlayType = btn.dataset.type;
+            });
+        });
+        
+        document.getElementById('d4-decrease').addEventListener('click', () => {
+            if (d4Count > 1) {
+                d4Count--;
+                document.getElementById('d4-count').textContent = d4Count;
+            }
+        });
+        
+        document.getElementById('d4-increase').addEventListener('click', () => {
+            if (d4Count < 10) {
+                d4Count++;
+                document.getElementById('d4-count').textContent = d4Count;
+            }
+        });
+        
+        document.getElementById('d4-generate').addEventListener('click', () => {
+            const results = document.getElementById('results');
+            results.innerHTML = '';
+            
+            for (let i = 0; i < d4Count; i++) {
+                const digits = generateDaily(4);
+                const div = document.createElement('div');
+                div.className = 'combination';
+                div.style.animationDelay = `${i * 0.1}s`;
+                
+                div.innerHTML = `
+                    <div class="combo-number">Pick #${i + 1} (${d4PlayType})</div>
+                    <div class="balls">
+                        ${digits.map(n => `<div class="ball daily4">${n}</div>`).join('')}
+                    </div>
+                `;
+                
+                results.appendChild(div);
+            }
+        });
+        
+        function generateDaily(numDigits) {
+            const digits = [];
+            // 70% chance to pick from frequent, 30% random
+            for (let i = 0; i < numDigits; i++) {
+                if (Math.random() < 0.7) {
+                    // Pick from top 5 frequent digits
+                    digits.push(FREQUENT_DIGITS[Math.floor(Math.random() * 5)]);
+                } else {
+                    digits.push(Math.floor(Math.random() * 10));
+                }
+            }
+            return digits;
+        }
+        
+        // ========== UTILITIES ==========
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // ========== SERVICE WORKER ==========
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js')
+                .then(() => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker error:', err));
+        }
+    </script>
+</body>
+</html>
